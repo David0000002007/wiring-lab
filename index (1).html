@@ -1,0 +1,374 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="apple-mobile-web-app-capable" content="yes"><title>מעבדת חיווט • מערכות אוטונומיות</title><meta name="claude:search" content="מעבדת חיווט תלת־ממדית ל־Arduino Uno R3: בוחרים רכיבים וחוטים, בונים בשלבים ומריצים הדמיית חיישן מרחק. מתאימה לטלפון עם סיבוב וזום במגע. Arduino wiring lab and distance sensor simulator.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1320;color:#edf5fb;font:15px Arial,sans-serif}header,nav,.row,footer{display:flex;align-items:center;gap:9px}header{height:72px;padding:0 24px;border-bottom:1px solid #304054;background:#0d1827}h1{font-size:21px;margin:0}small,.muted{color:#aabbd0}header i{background:#54e1bf;color:#092531;border-radius:12px;font:bold 28px monospace;padding:4px 10px}header b{margin-right:auto;letter-spacing:2px;color:#79e6ce;font:14px monospace}main{display:grid;direction:ltr;grid-template-columns:minmax(0,1fr) 375px;height:calc(100dvh - 72px)}aside,section{direction:rtl}aside{display:flex;flex-direction:column;min-height:0;background:#101d2e;border-left:1px solid #314156}nav,footer{padding:15px}button,select{color:inherit;background:#192a3f;border:1px solid #34485f;border-radius:10px;cursor:pointer;padding:10px 13px;font:bold 14px Arial;transition:.15s}button:hover,button:focus-visible,select:hover{border-color:#62e6c5}button.on,#next{background:#61e7c4;color:#092731;border-color:transparent}select{width:100%;background:#102136;padding:13px}nav button,footer button{flex:1}#detail{overflow:auto;flex:1;padding:4px 21px 20px;scrollbar-width:thin}h2{font-size:23px;line-height:1.25;margin:14px 0 6px}p,li{line-height:1.55;color:#cfdeed;margin:9px 0}ol{padding-right:21px}li::marker{color:#69e7cd;font-weight:bold}section{position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#213850,#0b1524 78%)}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.top,.bottom{position:absolute;right:16px;left:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;pointer-events:none}.top{top:16px}.bottom{bottom:16px}.top button,.bottom button{pointer-events:auto;padding:9px 12px}.bottom small{margin-right:auto;background:#0c1724cc;padding:7px;border-radius:8px}.cap{color:#67e5c5;font-size:12px;font-weight:bold;letter-spacing:1px;margin-top:14px}.entry{display:flex;width:100%;text-align:right;align-items:center;margin:7px 0;gap:10px;background:#15263a;padding:10px 12px}.entry span{font:13px monospace;color:#73e5cb}.entry b{margin-right:auto;font:12px monospace;color:#c1cfe0}.wire{direction:ltr;display:flex;align-items:center;width:100%;gap:7px;margin:6px 0;padding:10px 8px;font:13px monospace}.wire i{width:11px;height:11px;border:1px solid #ffffff55;border-radius:50%}.wire em{color:#8bafc6;flex:1}.wire.active{border-color:#61e7c4;background:#153838}.note{padding:11px 14px;margin:13px 0;background:#282b32;border-right:3px solid #ffc774;color:#ffe2a5;line-height:1.55;border-radius:6px}.tag{position:absolute;transform:translate(-50%,-100%);color:#e7f4ff;font:bold 12px Arial;direction:ltr;border:1px solid #6587a2;background:#0a1929ef;padding:5px 8px;border-radius:7px;white-space:nowrap;cursor:pointer}.tag.hot{background:#85f7dc;color:#08192a;z-index:3}.tag:after{content:'';position:absolute;left:50%;height:12px;border-left:1px solid #9cd5ef;bottom:-13px}footer{border-top:1px solid #304054}#bar{height:3px;background:#22394b}#bar div{background:#62e5c6;height:100%}#err{display:none;position:absolute;top:30%;padding:30px}#print{display:none}
+@media(max-width:880px){main{grid-template-columns:1fr;grid-template-rows:47dvh auto;height:auto}header{height:57px;padding:0 10px}header b,.bottom small{display:none}h1{font-size:17px}.top,.bottom{left:6px;right:6px;gap:4px}.top{top:6px}.bottom{bottom:6px}.top button,.bottom button{font-size:12px;padding:7px}.tag{font-size:10px;padding:4px}aside{border-top:1px solid #33495c}section{position:sticky;top:0;z-index:4}#detail{overflow:visible;padding:0 15px}nav,footer{padding:9px}footer{position:sticky;bottom:0;background:#101d2e}}
+#liveSwitch{background:#57ebc4;color:#052c31;border:0;white-space:nowrap;margin-right:12px}
+.live #liveSwitch{background:#22374f;color:#e2f3ff}.live aside nav,.live #bar,.live aside footer,.live #labels,.live #show,.live .top button:last-child,.live .bottom small{display:none}
+.live #detail{padding-top:20px}
+#simOverlay{display:none;position:absolute;inset:0;pointer-events:none}
+.live #simOverlay{display:block}.live .bottom{bottom:15px}
+#hud{position:absolute;top:15px;left:15px;padding:11px 15px;background:#071826ee;border:1px solid #314e66;border-radius:12px;min-width:145px;font-size:14px}
+#hud strong{display:block;font:bold 24px monospace;direction:ltr;margin-top:6px;text-align:right}
+#state{color:#62efd0;font-weight:bold}.alarm #state{color:#ff988d}.alarm #hud{border-color:#ee6f61;background:#401f26}
+#livebar{position:absolute;bottom:14px;left:14px;display:flex;gap:6px;pointer-events:auto}
+.live button{padding:9px 11px}.live h2{margin:4px 0 8px}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}
+.live input[type=range]{display:block;width:100%;accent-color:#5ceccb;direction:ltr;cursor:pointer;margin:9px 0 15px}
+.controlLine{display:flex;justify-content:space-between;align-items:center;margin-top:9px}
+.live output{font: bold 14px monospace;color:#76efd6;direction:ltr}
+.tele{padding:13px 14px;margin:13px 0;border:1px solid #2b425c;border-radius:13px;background:#0c1827}
+.tele small{font-size:13px}.tele bdi{font:14px monospace;color:#ecf6fc}
+.tele .row{justify-content:space-between;margin:6px 0}#cells{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;direction:ltr;margin-top:10px}
+#cells div{border:1px solid transparent;border-radius:6px;background:#1c3045;padding:6px 0;text-align:center;font:12px monospace}
+#cells .here{border-color:#5feac6}#cells .hit{background:#8f3641}
+#values,#history{font:13px monospace;color:#7eead0;margin:5px 0}
+#log{font-size:14px;line-height:1.5;color:#bfcee0}#log div{padding:7px 0;border-bottom:1px solid #27384d}
+.live details{padding-block:10px;line-height:1.5;color:#c2d0de}.live summary{cursor:pointer;color:#68e7d1}
+#livebar button:first-child{background:#65e7c1;color:#092b30}
+@media(max-width:880px){#liveSwitch{margin-right:auto;padding:9px;font-size:12px}header h1{font-size:15px}header small{font-size:11px}.live .bottom{bottom:7px}.live button{padding:7px 8px;font-size:12px}#hud{min-width:106px;top:6px;left:6px;padding:6px 9px;font-size:12px}#hud strong{font-size:16px;margin-top:1px}#livebar{bottom:7px;left:6px;gap:3px}.live #detail{padding-top:12px}.live h2{font-size:19px}.live .top{left:auto}.live .bottom{left:auto}.live .top button:nth-child(2){display:none}}
+
+html{background:#0a1320;-webkit-text-size-adjust:100%}#menu{display:none}
+#stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:880px),(pointer:coarse) and (max-height:500px){
+html{height:100%;box-sizing:border-box;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{height:100%;display:flex;flex-direction:column;overflow:hidden}
+header{flex:none;height:auto;min-height:52px;padding:4px 8px;gap:6px}header div{min-width:0;margin-left:auto}header small,header b,header i,.bottom small{display:none}h1{font-size:14px}
+#menu{display:block}#liveSwitch{margin:0}
+button:not(.tag){min-height:40px}select{font-size:16px;padding:9px}
+main{flex:1;min-height:0;height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}
+section{position:relative;top:auto;min-height:0}aside{min-height:0;overflow:hidden}#detail{overflow:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+nav,footer{padding:6px}footer{position:static}
+.live input[type=range]{height:32px}
+body.full main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}body.full aside{display:none}
+}
+@media(orientation:landscape) and (max-height:500px){
+header{min-height:46px}main{grid-template-columns:minmax(0,1fr) min(310px,42vw);grid-template-rows:minmax(0,1fr)}aside{border-top:0}
+}
+</style>
+<header><i>∿</i><div><h1>מעבדת חיווט תלת־ממדית</h1><small>מערכות אוטונומיות · דוד איידלמן</small></div><b>UNO R3 &nbsp; / &nbsp; WIRING LAB</b><button id="liveSwitch" onclick="switchLive()">▶ הדמיה חיה</button><button id="menu" aria-expanded="true" onclick="this.setAttribute('aria-expanded',!document.body.classList.toggle('full'))">☰ תפריט</button></header>
+<main><section id="stage"><div id="err">התצוגה דורשת WebGL. יש לפתוח את הקובץ בדפדפן עם האצת חומרה. מדריך החיווט זמין גם בלי התצוגה.</div><div id="tags"></div><div id="readout" style="position:absolute;bottom:62px;left:50%;transform:translateX(-50%);background:#101c2c;color:#8df8d8;padding:6px 12px;border-radius:8px;direction:ltr;font:14px monospace;pointer-events:none" hidden></div>
+<div class="top"><button onclick="home()">⌂ איפוס</button><button onclick="pitch=1.5705;yaw=0;draw()">מבט על</button><button id="labels" onclick="names=!names;draw()">שמות</button><button id="show" onclick="all=!all;wi=-1;update()">כל החוטים</button><button onclick="focusPart()">מיקוד</button></div>
+<div class="bottom"><button onclick="zoom(1.23)" aria-label="הגדלה">＋</button><button onclick="zoom(.81)" aria-label="הקטנה">−</button><button onclick="move=!move;this.classList.toggle('on',move)">הזזה</button><small>גרירה לסיבוב · שתי אצבעות או גלגלת לזום · לחיצה לבחירה</small></div><div id="simOverlay"><div id="hud"><span id="state"></span><strong id="livecm"></strong></div><div id="livebar"><button id="pauseSim" onclick="pauseLab()">השהיה</button><button onclick="resetSim(sim.mode)">התחלה מחדש</button><button dir="ltr" onclick="rate=rate===4?1:rate*2;this.textContent=rate+'×'">1×</button></div></div></section>
+<aside><nav><button id="explore" onclick="go(0)">רכיבים</button><button id="guide" onclick="go(idx||1)">בנייה בשלבים</button></nav><div id="bar"><div></div></div><div id="detail"></div><footer><button id="prev" onclick="go(idx-1)">→ הקודם</button><button id="next" onclick="go(idx===parts.length-1?0:idx+1)">התחלת הבנייה ←</button></footer></aside></main><div id="print"></div>
+<script>/*The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/</script><script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
+const $=s=>document.querySelector(s),parts=[['מפת החיבורים','UNO R3'],['בדיקת הרכיבים','PREP'],['מטריצה והזנת הבקר','UNO + BB'],['מסך תצוגה','LCD · I2C'],['חיישן מרחק','HC-SR04'],['חיישן תנועה','PIR'],['זמזם','BUZZER'],['נורת חיווי ונגדים','RGB LED'],['הזנת המנועים','5V EXT'],['מנוע בסיס','MG90S'],['מנוע הטיה','SG90'],['הרכבה ובדיקה','TEST']]
+let idx=0,wi=-1,names=true,all=true,move=false,pitch=1.02,yaw=-.20,scale=1,cx=0,cz=0,cy=6,renderer
+const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,1600),stage=$('#stage'),objs=[],pins={},links=[],marks=[],C=['#ff545b','#58627a','#ffb137','#4fc5ff','#bc91ff','#52eb9c','#fa70b4','#fff49e'],ink='#152437',white='#eef3f5',gold='#ecb94e',metal='#aabcca',dark='#19232e',pcb='#05767b'
+try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(renderer.domElement)}catch(e){$('#err').style.display='block'}
+scene.add(new T.HemisphereLight(0xf7fcff,0x75869c,1.9));let sun=new T.DirectionalLight(0xffffff,2);sun.position.set(-65,160,55);scene.add(sun)
+let grid=new T.GridHelper(800,80,0x3c6074,0x375267);grid.position.y=-2;grid.material.transparent=true;grid.material.opacity=.37;scene.add(grid)
+let id=2
+function mesh(g,c,x,y,z){let m=new T.Mesh(g,typeof c=='string'?new T.MeshStandardMaterial({color:c,roughness:.68}):c);m.position.set(x,y,z);m.userData.id=id;scene.add(m);objs.push(m);return m}
+function box(x,y,z,w,h,d,c){return mesh(new T.BoxGeometry(w,h,d),c,x,y,z)}
+function cyl(x,y,z,r,h,c,n=32){return mesh(new T.CylinderGeometry(r,r,h,n),c,x,y,z)}
+function face(x,y,z,w,d,base,fn){let a=document.createElement('canvas');a.width=Math.round(w*13);a.height=Math.round(d*13);let q=a.getContext('2d');q.scale(13,13);q.fillStyle=base;q.fillRect(0,0,w,d);q.textAlign='center';q.textBaseline='middle';fn(q,(t,x,z,s,c=white)=>{q.fillStyle=c;q.font='bold '+s+'px Arial';q.fillText(t,x,z)});let t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;let m=mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:t}),x,y,z);m.rotation.x=-Math.PI/2;return m}
+function pin(key,x,y,z){pins[key]=V(x,y,z);box(x,y-.25,z,1.4,.55,1.4,gold)}
+function tag(t,x,y,z){marks.push({t,p:V(x,y,z),id})}
+function board(x,z,w,d,c){box(x,2,z,w,2,d,c);for(let a of [-1,1])for(let b of [-1,1]){cyl(x+a*(w/2-3),3.15,z+b*(d/2-3),1.7,.3,metal);cyl(x+a*(w/2-3),3.36,z+b*(d/2-3),1,.2,ink)}}
+function head(x,z,list,prefix,step=3){box(x,5,z,list.length*step,4,3,dark);list.forEach((t,i)=>pin(prefix+t,x+(i-(list.length-1)/2)*step,7.1,z))}
+function wire(a,b,c,h=15){let u=pins[a],v=pins[b];if(!u||!v)throw Error(a+b);let y=Math.max(u.y,v.y)+h
+let q=new T.CatmullRomCurve3([u,u.clone().add(V(0,h*.42,0)),V(.77*u.x+.23*v.x,y,.77*u.z+.23*v.z),V(.23*u.x+.77*v.x,y,.23*u.z+.77*v.z),v.clone().add(V(0,h*.42,0)),v])
+let m=mesh(new T.TubeGeometry(q,36,.54,7,false),C[c],0,0,0);m.userData.wire=links.length;links.push({a,b,c,id,m,u,v})}
+board(-86,8,69,54,pcb);tag('UNO R3',-98,12,4)
+box(-119,8,-1,17,12,13,metal);box(-127.6,8,-1,.3,8,10,dark);box(-114,8,26,15,11,10,dark)
+for(let i=0;i<2;i++){cyl(-104+i*6,7,24,2.7,8,metal);cyl(-104+i*6,11.1,24,2,.3,dark)}
+box(-78,5,18,36,4,8,dark)
+for(let i=0;i<14;i++)for(let z of [13.6,22.4])box(-94+i*2.5,4,z,1,2,1.5,metal)
+face(-78,7.1,18,32,6,dark,(q,t)=>t('ATMEGA328P',16,3,2.8,metal))
+face(-83,3.1,1,43,13,pcb,(q,t)=>{t('∞  UNO',21,5,8);t('ARDUINO    R3',21,11,2.6)})
+for(let [x,z,arr] of [[-95,-15,'SCL SDA AREF GND1 D13 D12 D11 D10 D9 D8'],[-65,-15,'D7 D6 D5 D4 D3 D2 D1 D0'],[-87,31,'NC IOREF RST 3V3 5V GND GND2 VIN'],[-62,31,'A0 A1 A2 A3 A4 A5']]){
+let a=arr.split(' ');head(x,z,a,'',2.54);face(x,7.15,z+(z<0?3:-3),a.length*2.54,3,dark,(q,t)=>a.forEach((v,i)=>t(v.replace(/^D(?=[0-9])/,''),1.27+i*2.54,1.5,v.length>2?.98:1.42)))}
+box(-113,5,-12,6,3,6,metal);cyl(-113,7,-12,2,2,'#e24a4a')
+const X=n=>(n-15.5)*2.54, Z=i=>7+(i-4.5)*2.54+(i<5?-2:2),rail=n=>(n-13+Math.floor((n-1)/5)-2)*2.54
+box(0,3,7,84,6,56,'#ccd7df');tag('Breadboard',-18,7,31)
+face(0,6.05,7,84,56,'#f3f4ed',(q,t)=>{
+function hole(k,x,z){pins[k]=V(x,6.2,z);q.fillStyle='#bdc4c8';q.fillRect(x+41.1,z+20.1,1.8,1.8);q.fillStyle='#3f4750';q.fillRect(x+41.43,z+20.43,1.14,1.14)}
+q.fillStyle='#c2ced5';q.fillRect(0,26,84,4)
+for(let i=0;i<10;i++){let l='ABCDEFGHIJ'[i];for(let n=1;n<=30;n++)hole(l+n,X(n),Z(i));for(let x of [1.9,82])t(l,x,Z(i)+21,1.65,ink)}
+for(let n=1;n<=30;n++)for(let z of [12,44])t(n,X(n)+42,z,1.43,ink)
+for(let j=0;j<4;j++){let z=[-17,-14,28,31][j],c=j%2?'#2272c9':'#d33346';q.fillStyle=c;q.fillRect(3,z+21+(j%2?1.5:-1.8),78,.4);for(let n=1;n<=25;n++)hole(['P','N','BP','BN'][j]+n,rail(n),z);for(let x of [1.8,82])t(j%2?'−':'+',x,z+21,2.4,c)}
+})
+wire('5V','P1',0,10);wire('GND','N1',1,8)
+id=3;board(-79,-59,78,34,'#106149');box(-79,5,-60,70,4,24,dark);face(-79,7.1,-60,64,18,'#1237a1',(q,t)=>{t('SYSTEM READY',32,5,5,'#a7f2ff');t('DIST: --- cm',32,13,5,'#a7f2ff')});head(-57,-44,['GND','VCC','SDA','SCL'],'LCD ');tag('LCD 16×2',-80,9,-70)
+wire('LCD GND','N4',1,7);wire('LCD VCC','P4',0,10);wire('LCD SDA','SDA',5,11);wire('LCD SCL','SCL',4,15)
+id=4;board(-4,-58,46,24,'#145bb1');for(let x of [-17,9]){cyl(x,9,-59,8.3,12,metal);cyl(x,15.1,-59,7,.4,dark);for(let n=-5;n<=5;n++){let l=2*Math.sqrt(41-n*n);box(x+n,15.37,-59,.16,.15,l,'#63717d');box(x,15.4,-59+n,l,.15,.16,'#63717d')}}
+head(-4,-47,['VCC','TRIG','ECHO','GND'],'HC ');tag('HC-SR04',-4,14,-67)
+wire('HC VCC','P10',0,7);wire('HC GND','N10',1,9);wire('HC TRIG','D3',2,14);wire('HC ECHO','D2',3,18)
+id=5;board(51,-60,32,28,'#097554');mesh(new T.SphereGeometry(11,15,8,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color:0xdde8ef,flatShading:true}),51,3,-61);head(51,-47,['VCC','OUT','GND'],'PIR ');tag('PIR',51,15,-64);wire('PIR VCC','P18',0,7);wire('PIR GND','N18',1,10);wire('PIR OUT','A0',4,24)
+id=6;board(103,-57,27,27,'#1c4787');cyl(103,10,-59,8,14,dark);cyl(103,17.2,-59,2,.5,'#030812');head(103,-45,['IN','VCC','GND'],'BZ ');tag('Buzzer',103,18,-64);wire('BZ IN','D6',6,29);wire('BZ VCC','P24',0,8);wire('BZ GND','N24',1,11)
+id=7;tag('RGB + 3R',X(19.5),35,Z(7))
+for(let n of [18,19,20,21])box(X(n),10,Z(7),.45,8,.45,metal)
+cyl(X(19.5),15,Z(7),3.6,4,'#b8f0ed');mesh(new T.SphereGeometry(3.45,24,16),'#6be8bb',X(19.5),17,Z(7))
+for(let [n,d,c] of [[18,'D11',6],[20,'D10',5],[21,'D9',3]]){
+let mid=(Z(1)+Z(6))/2;for(let j of [1,6])box(X(n),7,Z(j),.4,2,.4,metal)
+box(X(n),8,mid,.4,.4,Z(6)-Z(1),metal);cyl(X(n),8,mid,1,7,'#e9c787').rotation.x=Math.PI/2
+for(let [j,color] of [[-2,'#ed631c'],[-.9,'#ed631c'],[.2,'#80381c'],[2,gold]])cyl(X(n),8,mid+j,1.04,.55,color).rotation.x=Math.PI/2
+wire(d,'A'+n,c,12+(n-18)*2)}
+wire('I19','N15',1,11)
+id=8;box(83,3,64,49,6,20,'#143249');tag('5V EXT',83,9,73)
+for(let j=0;j<2;j++){let x=72+22*j;box(x,8,64,20,5,14,j?dark:'#b73c43');for(let i=0;i<3;i++){let k=(j?'−':'+')+(i+1);pin(k,x+6*(i-1),11,61);cyl(x+6*(i-1),10.7,66,1.9,.7,metal);box(x+6*(i-1),11.1,66,2.7,.15,.35,ink)}
+face(x,11,71,18,3,dark,(q,t)=>t(j?'GND':'5V EXT',9,1.5,2.3))}
+box(105,6,62,7,9,12,dark);pin('−4',106,11,59)
+wire('−4','N25',1,15)
+for(let j=0;j<2;j++){id=9+j;let x=72+j*43,z=8,c=j?'#1d62cb':'#303542',s=j?'SG90':'MG90S',k=j?'S ':'M '
+box(x,13,z,23,26,13,c);box(x,21,z,33,2,13,c);for(let off of [-14,14])cyl(x+off,22.2,z,1.5,.4,ink)
+cyl(x-5,27,z,6,5,c);cyl(x-5,30,z,3,3,white);box(x-5,32,z,29,1.8,4,white);for(let i of [-12,-9,-6,6,9,12])cyl(x-5+i,33,z,.7,.25,dark)
+cyl(x-5,33,z,1.6,.5,metal);face(x+6,26.2,z,9,10,c,(q,t)=>t(s,4.5,5,2.1))
+head(x,z+12,['GND','V+','SIG'],k);for(let i=-1;i<=1;i++)box(x+i*3,5,z+8,1,1,6,['#643828','#dc3e3e','#ef9c32'][i+1])
+tag(s,x,34,z-5);wire(k+'SIG',j?'A1':'D12',j?7:2,j?32:37);wire(k+'V+',j?'+3':'+2',0,10);wire(k+'GND',j?'−3':'−2',1,7)}
+const steps=[
+[],
+['צבעי החוטים במודל נועדו לעזור במעקב. קבעו את החיבור לפי שמות הפינים. הניחו על השולחן Arduino Uno R3, כבל USB להעברת נתונים, מטריצה של 400 נקודות, חוטי חיבור זכר־זכר וזכר־נקבה ומולטימטר. שמרו את כל מקורות המתח מנותקים.','בדקו שיש HC-SR04, חיישן PIR עם יציאה דיגיטלית, מסך LCD עם מתאם I2C, מודול זמזם עם כניסת בקרה, נורת RGB ו־3 נגדים של 330Ω.','הכינו MG90S ו־SG90, זרועות וברגים תואמים, תושבת Pan/Tilt, בסיס יציב, ספק 5V מיוצב ומחברי חלוקה מתאימים לזרם.','זהו כל פין לפי הכיתוב על המודול עצמו. תצוגת הדגם מציגה את המחברים כלפי מעלה כדי לאפשר מעקב, גם כשהמחבר הפיזי נמצא בגב הרכיב.'],
+['מקמו את ה־Uno משמאל למטריצה כשה־USB פונה שמאלה. סובבו את המטריצה כך שטור 1 משמאל ושורה A למעלה. אם הסימון שונה, עקבו אחרי קבוצות המגעים בפועל.','בכל טור חמשת החורים A–E מחוברים זה לזה. גם F–J מחוברים זה לזה בנפרד. אין חיבור דרך החריץ המרכזי. ודאו זאת במצב רציפות ללא מתח.','השתמשו רק בשני פסי ההזנה העליונים. P הוא פלוס אדום ו־N הוא מינוס כחול. ספרו את החורים משמאל מ־1 עד 25 בלי לספור רווחים. אם פס מחולק, גשרו רק בין שני חצאים של אותו פס בחורים פנויים.','חברו 5V של הבקר אל P1 ואת GND אל N1. בדקו שאין קצר בין הפסים. חברו USB בלבד, מדדו מתח של כ־5V בין P ו־N בקצה הרחוק, ואז נתקו.'],
+['בדקו בגב המסך שיש מתאם I2C עם ארבעה פינים ושהוא מתאים ל־5V. חברו לפי שמות הפינים ברשימה.','ב־Uno R3 הפינים SDA ו־SCL שליד AREF מחוברים גם ל־A4 ו־A5 בהתאמה. השתמשו בזוג אחד בלבד.','חברו USB ובדקו בעזרת I2C Scanner מהי הכתובת. השתמשו בה בדוגמת HelloWorld של ספריית המסך עם מידות המסך בפועל. אם רואים רק ריבועים, כוונו בעדינות את בורג הניגודיות. נתקו USB.'],
+['הניחו את החיישן על משטח מבודד. חברו מתח ואדמה לפי הסימון, ואז TRIG ל־D3 ו־ECHO ל־D2 כפי שמופיע בשרטוט.','לבדיקה עם Uno R3 בלבד, השתמשו בדוגמת מדידה ל־HC-SR04 שמוגדרת לפינים האלה. שמרו על מרווח של יותר מ־60 מילישניות בין מדידות והגדירו זמן המתנה מוגבל להד.','הציבו משטח שטוח במרחקים ידועים, למשל 20 ו־50 ס״מ. השוו את הקריאות לסרגל ובדקו שכשאין הד התוצאה מסומנת כחסרה. נתקו לפני המשך.'],
+['זהו לפי הכיתוב VCC, OUT ו־GND. ודאו שהדגם שקיבלתם תומך בהזנת 5V ובאות שמתאים לבקר. חברו את OUT אל A0.','מקמו את החיישן על הבסיס הקבוע. הגדירו A0 ככניסה דיגיטלית. לאחר הפעלה המתינו להתייצבות לפי דף הנתונים ובדקו שינוי בחיווי בהעברת יד מול החיישן.','חיישן PIR מגיב לשינויים בקרינה תת־אדומה. עצם בטמפרטורת החדר עשוי שלא להפעיל אותו. כבו את ההזנה.'],
+['בדקו שהזמזם הוא מודול עם שלושה פינים ודרייבר מובנה. ודאו שהתוויות IN או S, פלוס ומינוס תואמות לתרשים.','חברו את כניסת הבקרה ל־D6 ואת ההזנה לפסים. בדקו בתיעוד אם המודול מופעל ב־HIGH או ב־LOW ואם הוא דורש אות בתדר מסוים.','בדקו צליל קצר כשהזמזם רחוק מהאוזניים. אם הוא פועל ברציפות בדקו את מצב ההפעלה של הכניסה. נתקו מתח.'],
+['ודאו שמדובר בנורת RGB בעלת קתודה משותפת. זהו R, קתודה, G ו־B לפי דף הנתונים או בדיקת דיודה. במודל הסדר הוא H18, H19, H20, H21. התאימו את הרגליים למיפוי בלי שייגעו זו בזו.','הכניסו שלושה נגדים לרוחב החריץ. אדום בין B18 ל־G18, ירוק בין B20 ל־G20 וכחול בין B21 ל־G21. לכל צבע נגד משלו.','חברו I19 ל־N15. חברו D11 ל־A18, D10 ל־A20 ו־D9 ל־A21. לדוגמה, הזרם עובר מ־A18 דרך B18, הנגד, G18 ו־H18 לנורה.','בדקו כל צבע בנפרד באמצעות פלט דיגיטלי. ספריית Servo ב־Uno עלולה לבטל PWM בפינים 9 ו־10, לכן השתמשו כאן בהדלקה וכיבוי. נתקו את הבקר.'],
+['בחרו ספק DC מיוצב שמתאים למתח של שני המנועים. המודל מניח 5V. בדקו שיכולת הזרם מכסה את סכום זרמי העצירה לפי נתוני הדגמים, עם מרווח.','הכינו שני מחברי חלוקה מבודדים ונפרדים. במסוף האדום חברו את פלוס הספק ל־+1. במסוף השחור חברו את המינוס ל־−1. כל המגעים באותו מסוף מחוברים יחד.','חברו את −4 אל N25 כדי ליצור אדמה משותפת עם הבקר. השאירו את +2 ו־+3 עבור המנועים. אין חיבור בין פלוס הספק לפס P.','לפני חיבור המנועים בדקו ללא מתח רציפות בין האדמות והפרדה בין מסילות הפלוס. הפעילו את הספק לבדו, מדדו קוטביות ומתח ביציאות וכבו אותו.'],
+['הקצו את MG90S למנוע הבסיס U3. במודל M מציין את המחבר שלו. השאירו את הזרוע מנותקת לבדיקת התנועה הראשונה.','בדקו את צבעי החוטים מול הסימון. בדרך כלל חום הוא GND, אדום הוא מתח וכתום הוא אות. חברו אות ל־D12, מתח ל־+2 ומינוס ל־−2.','בדקו תנועה קצרה סביב המרכז ללא עומס באמצעות דוגמת Servo עם פין 12. הפעילו את ספק המנוע לפני שליחת אות. כוונו למרכז, הפסיקו את האות ונתקו את שתי ההזנות לפני חיבור הזרוע.'],
+['הקצו את SG90 למנוע ההטיה U6. האות S בשם המחבר במודל מציין את המנוע הזה. בדקו שדגם המנוע הוא מיקום זוויתי ולא סיבוב רציף.','חברו אות אל A1 המשמש כאן כיציאה דיגיטלית, מתח אל +3 ואדמה אל −3. ודאו שזרם המנוע עובר ישירות במחברי הספק.','בדקו את המנוע בנפרד ללא זרוע סביב נקודת המרכז. אם הוא רועד, נתקו ובדקו הזנה ואדמה משותפת. מרכזו וכבו לפני ההרכבה.'],
+['כשהכול כבוי, קבעו את MG90S לבסיס. התקינו את זרוע המרכז וחברו אליה את תושבת ההטיה. קבעו את SG90 כך שהציר שלו ניצב לציר הבסיס. השתמשו בברגים המתאימים לתושבת ולמנועים.','חברו את HC-SR04 למסגרת העליונה כששני המתמרים פנויים ופונים קדימה. השאירו לולאת חוט גמישה לכל ציר. אבטחו את הבקר על מרווחים מבודדים ואת המטריצה על הבסיס.','בדקו קוטביות, נגדים, אדמה משותפת והפרדה בין שני קווי הפלוס. הפעילו תחילה ללא תנועת מנועים. ודאו שהמסך עולה, קריאת המרחק יציבה והנורה והזמזם מגיבים לבדיקה.','בדקו בכל פעם ציר אחד בתנועה קטנה סביב המרכז. עצרו לפני שהחוטים נמתחים או שהזרוע נתקלת בתושבת. אם הבקר מתאפס או נשמע זמזום מתמשך מהמנוע, כבו ובדקו עומס ומתח.','בדקו את הדגם מול עצם נייח ואז מול עצם שנע לאט. רשמו זווית, מרחק, מדידות חסרות ומצב החיווי. בדיקה זו דורשת תוכנת בקר מתאימה. המודל אינו מפעיל את המעגל.']]
+const notes=['','ההרכבה נעשית ללא מתח. נתקו USB וספק מנועים לפני כל שינוי חיווט. אין לפתוח ספק רשת.','אין לחבר את פס הפלוס החיצוני לפס 5V של הבקר. פסי המתח התחתונים נשארים פנויים.','דגם המסך, הסדר הפיזי והכתובת אינם מאומתים בתמונה.','מיפוי הפינים מיועד ל־Uno R3 עם לוגיקה של 5V.','הימצאות ה־PIR והדגם שלו עדיין טעונים אימות.','אם יש רק שתי רגליים או אין דרייבר מזוהה, עצרו. אין לחבר זמזם לא מזוהה ישירות לפין.','לנורה עם אנודה משותפת או מודול עם נגדים מובנים נדרש מיפוי אחר.','זהו שינוי ביחס לשרטוט המקורי. אין להזין את המנועים דרך הבקר או פסי המטריצה.','זו חלוקת תפקידים מוצעת. אל תסובבו בכוח את ציר המנוע.','אין להפעיל מהלך מלא לפני בדיקה של הגבולות המכניים.','זהו דגם ניסוי לימודי. המודל מציג חיווט פרוס ואינו סימולציה חשמלית או מערכת התרעה בטיחותית.']
+id=8
+box(6,6,66,54,12,20,'#263d55');face(6,12.15,66,49,16,'#203349',(q,t)=>{t('DC   5V',18,8,6);t('+',42,4,5,'#ff6873');t('−',42,12,5)})
+pin('DC+',32,12,62);pin('DC−',32,12,70);wire('DC+','+1',0,6);wire('DC−','−1',1,13)
+tag('DC 5V',3,12,62)
+let assembly=new T.Group(),spin=new T.Group(),tilt=new T.Group()
+scene.add(assembly);assembly.add(spin);spin.add(tilt)
+function copyPart(n,g,offset,rot,x,y,z){
+let a=new T.Group();for(let obj of objs.filter(o=>o.userData.id==n&&o.userData.wire===undefined)){
+let c=obj.clone();c.position.sub(offset);a.add(c)}
+a.rotation.x=rot;a.position.set(x,y,z);g.add(a)}
+function bracket(g,x,y,z,w,h,d,c){let m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:c}));m.position.set(x,y,z);g.add(m)}
+bracket(assembly,0,0,0,91,4,65,'#294458')
+copyPart(9,assembly,V(67,0,8),0,0,2,0)
+bracket(spin,0,36,0,58,2,29,'#4a9aab')
+bracket(spin,-25,49,0,3,26,28,'#4a9aab')
+let joint=new T.Group();spin.add(joint);joint.rotation.z=-Math.PI/2;joint.position.set(-39,56,0)
+copyPart(10,joint,V(110,0,8),0,0,0,0)
+tilt.position.set(-6,56,0)
+bracket(tilt,2,9,0,2,26,18,'#e6a146');bracket(tilt,9,22,0,36,2,18,'#e6a146')
+copyPart(4,tilt,V(-4,0,-58),Math.PI/2,9,36,-4)
+assembly.visible=false
+function setPose(){spin.rotation.y=+$('#pan').value*.017453;tilt.rotation.x=+$('#tilt').value*.017453;draw()}
+
+const titles=['','רשימת ציוד ובדיקת התאמה','כרטיס הבקרה והמטריצה','תצוגת נתונים','מדידת מרחק','חיווי תנועה','התרעה קולית','שלושה ערוצי צבע','חלוקת מתח חיצונית','סיבוב אופקי','הטיה אנכית','שילוב המכלולים']
+function wireHTML(n){return links.map(({a,b,c,id},i)=>id==n?'<button class="wire '+(i===wi?'active':'')+'" onclick="selectWire('+i+')"><i style="background:'+C[c]+'"></i>'+a+'<em>↔</em>'+b+'</button>':'').join('')}
+function info(n){return '<div class="cap">שלב '+n+' מתוך 11 · '+titles[n]+'</div><h2>'+parts[n][0]+'</h2><b dir="ltr" class="muted">'+parts[n][1]+'</b>'+ (wireHTML(n)?'<div class="cap">בחירת חוט לאיתור שני הקצוות</div>'+wireHTML(n):'')+(n===11?'<p>הדמיית תושבת להמחשה, ללא חוטים. הזיזו את הצירים בנפרד.</p><label>בסיס MG90S <input dir="ltr" id="pan" type="range" min="-55" max="55" value="0" oninput="setPose()"></label><br><label>הטיה SG90 <input dir="ltr" id="tilt" type="range" min="-15" max="15" value="0" oninput="setPose()"></label>':'')+'<ol>'+steps[n].map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="note">'+notes[n]+'</div>'}
+function update(){let d=$('#detail'),scroll=d.scrollTop
+d.innerHTML=idx?'<select aria-label="בחירת שלב" onchange="go(+this.value)">'+parts.map(([t],n)=>'<option value="'+n+'" '+(n==idx?'selected':'')+'>'+n+' · '+t+'</option>').join('')+'</select>'+info(idx):'<div class="cap">מפת חיבורים · '+links.length+' חוטים</div><h2>מה מחובר לאן?</h2><p>בחרו רכיב כדי לבודד את החוטים שלו. בחרו חוט כדי לראות את שמות שני הקצוות. לחיצה על חור במטריצה מציגה את הכתובת שלו.</p>'+parts.map(([t,k],n)=>n>1&&n<11?'<button class="entry" onclick="go('+n+')"><span>0'+(n-1)+'</span>'+t+'<b dir="ltr">'+k+'</b></button>':'').join('')+'<button class="entry" onclick="go(11)">תושבת מורכבת · תצוגת הצירים</button><div class="note">מודל חיווט לימודי ללא מצלמה. לפני חיבור מתח עברו על בדיקת הציוד ועל שלב 8.</div>'
+d.scrollTop=scroll;$('#explore').classList.toggle('on',!idx);$('#guide').classList.toggle('on',!!idx);$('#bar div').style.width=idx/11*100+'%';$('#prev').style.display=idx?'':'none';$('#next').textContent=idx==11?'חזרה למפה':idx?'השלב הבא ←':'התחלת הבנייה ←'
+assembly.visible=idx===11;objs.forEach(o=>o.visible=idx!==11);links.forEach((l,i)=>{l.m.visible=idx===11?false:wi>=0?wi===i:all||l.id==idx})
+$('#show').hidden=idx===11;$('#show').textContent=all&&wi<0?'בידוד חיווט':'כל החוטים';if(!idx&&all)$('#show').textContent='הסתרת חוטים';$('#show').classList.toggle('on',all&&wi<0);draw()}
+function selectWire(i){$('#readout').hidden=true;wi=wi===i?-1:i;scale=1;cx=cz=0;update()}
+function go(n){if(live)leaveLab();$('#readout').hidden=true;idx=n;wi=-1;all=!idx||idx===11;names=!idx;$('#detail').scrollTop=0;home();update();if(idx===11)setPose();if(innerWidth<=880)scrollTo(0,0)}
+function zoom(f){scale=Math.max(.56,Math.min(6,scale*f));draw()}
+function home(){if(live){pitch=.70;yaw=.67;scale=.87;cx=0;cz=8;cy=17;draw();return}$('#readout').hidden=true;pitch=idx===11?.39:1.02;yaw=idx===11?-.65:-.20;scale=idx===11?1.52:1;cx=cz=0;cy=idx===11?47:6;draw()}
+function focusPart(){let m=marks.find(q=>q.id==idx);if(!m||wi>=0){if(wi<0){home();return}let {u,v}=links[wi];cx=(u.x+v.x)/2;cz=(u.z+v.z)/2;scale=Math.min(4,210/(u.distanceTo(v)+20))}else{cx=idx==2?-42:idx==7?8:idx==8?44:m.p.x;cz=idx==2?7:m.p.z;scale=idx==2?1.36:idx==7?3.8:idx==8?1.85:2.55}pitch=1.39;yaw=0;draw()}
+let unit=1
+const halos=[0,1].map(()=>{let h=new T.Mesh(new T.TorusGeometry(1.8,.39,8,24),new T.MeshBasicMaterial({color:0x16efbf,depthTest:false}));h.rotation.x=-Math.PI/2;h.renderOrder=9;scene.add(h);return h})
+function draw(){if(!renderer)return
+let w=stage.clientWidth,h=stage.clientHeight;unit=Math.max(300/w,214/h)/scale;Object.assign(cam,{left:-w*unit/2,right:w*unit/2,top:h*unit/2,bottom:-h*unit/2});cam.updateProjectionMatrix()
+let center=V(cx,cy,cz);cam.position.copy(V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(510).add(center));cam.lookAt(center);halos.forEach((m,i)=>{m.visible=wi>=0;if(m.visible){m.position.copy(i?links[wi].v:links[wi].u);m.scale.setScalar(Math.min(1.6,Math.max(.58,unit*3.4)))}});renderer.render(scene,cam)
+$('#labels').classList.toggle('on',names);let tags=$('#tags');tags.innerHTML=''
+let add=(s,p,n,hot=false)=>{let v=p.clone().project(cam),x=(v.x+1)*w/2,y=(1-v.y)*h/2-12;if(x<-10||x>w+10||y<0||y>h)return
+let e=document.createElement('button');e.className='tag'+(hot?' hot':'');e.textContent=s;e.style.left=Math.min(w-40,Math.max(40,x))+'px';e.style.top=Math.max(28,y)+'px';e.onclick=()=>hot?focusPart():go(n);tags.append(e)}
+if(live)return;if(idx===11){if(names){add('MG90S',V(0,18,8),9);add('SG90',V(-35,57,7).applyAxisAngle(V(0,1,0),spin.rotation.y),10);add('HC-SR04',V(0,102,0),4)}return}
+if(wi>=0){let q=links[wi];add(q.a,q.u,idx,true);add(q.b,q.v,idx,true)}else if(names)marks.forEach(m=>add(m.t,m.p,m.id))
+}
+if(renderer){
+let cv=renderer.domElement,pts=new Map(),moved=false,ray=new T.Raycaster(),grab=null
+const aim=e=>{let r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);return r}
+const pan=(dx,dy)=>{cx-=unit*(Math.cos(yaw)*dx+Math.sin(yaw)*dy);cz-=unit*(-Math.sin(yaw)*dx+Math.cos(yaw)*dy)}
+function tryGrab(e){let r=aim(e),t=env.target,p=t.position.clone().add(V(0,33,0)).project(cam)
+let near=Math.hypot((p.x+1)*r.width/2+r.left-e.clientX,(1-p.y)*r.height/2+r.top-e.clientY)<36
+if(!near&&!ray.intersectObjects(t.children).length)return null
+let plane=new T.Plane(V(0,1,0),-33),q=ray.ray.intersectPlane(plane,V(0,0,0));return q&&{plane,off:t.position.clone().sub(q),id:e.pointerId}}
+function drag(e){aim(e);let q=ray.ray.intersectPlane(grab.plane,V(0,0,0));if(!q)return;q.add(grab.off).sub(orig)
+$('#distance').value=Math.hypot(q.x,q.z)-6;$('#angle').value=90+Math.atan2(q.x,q.z)/rad;manual()}
+document.addEventListener('gesturestart',e=>e.preventDefault())
+new ResizeObserver(()=>{renderer.setSize(stage.clientWidth,stage.clientHeight);draw()}).observe(stage)
+cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0013))}
+cv.oncontextmenu=e=>e.preventDefault()
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);if(pts.size===1){moved=false;grab=live?tryGrab(e):null}else{moved=true;grab=null}}
+cv.onpointermove=e=>{let o=pts.get(e.pointerId);if(!o)return;let [a,b,sx,sy]=o,x=e.clientX,y=e.clientY,dx=x-a,dy=y-b
+if(!moved&&Math.hypot(x-sx,y-sy)<(e.pointerType==='touch'?9:3))return;moved=true;pts.set(e.pointerId,[x,y,sx,sy])
+if(grab&&grab.id===e.pointerId){drag(e);return}
+if(pts.size>1){let [u,v]=[...pts].find(t=>t[0]!==e.pointerId)[1];pan(dx/2,dy/2);zoom(Math.hypot(x-u,y-v)/Math.max(1,Math.hypot(a-u,b-v)));return}
+if(move||e.shiftKey||e.buttons==2)pan(dx,dy);else{yaw-=dx*.008;pitch=Math.min(1.5705,Math.max(.11,pitch+dy*.008))}draw()}
+cv.onpointercancel=cv.onlostpointercapture=e=>{pts.delete(e.pointerId);if(!pts.size)grab=null}
+cv.onpointerup=e=>{pts.delete(e.pointerId);if(moved||live)return;let r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);let hit=ray.intersectObjects(objs.filter(x=>x.visible),false)[0];if(hit){let {id,wire}=hit.object.userData;
+if(id===2&&wire===undefined&&hit.point.x>-43&&Math.abs(hit.point.z-7)<28){
+let near=Object.keys(pins).filter(k=>/^(P|N|BP|BN|[A-J])\d+$/.test(k)&&pins[k].x>-43).sort((a,b)=>pins[a].distanceTo(hit.point)-pins[b].distanceTo(hit.point))[0]
+if(near&&pins[near].distanceTo(hit.point)<2.2){let link=links.find(l=>l.a===near||l.b===near);let r=$('#readout');r.textContent=link?link.a+' ↔ '+link.b:near;r.hidden=false;return}}
+go(id);if(wire!==undefined)selectWire(wire)}}}
+let live=false,playing=false,noise=false,rate=1,env,sim,tickId,prevTime,ctxAudio,beeped=false
+const rad=Math.PI/180,orig=V(0,0,-55)
+const scenes=['התקרבות','עצם נייח','התרחקות','קריאה חריגה','ללא הד','שליטה ידנית']
+function makeLab(){
+ let room=new T.Group();scene.add(room)
+ function block(x,y,z,w,h,d,c,g=room){bracket(g,x,y,z,w,h,d,c);return g.children.at(-1)}
+ function ball(r,c){let a=new T.Mesh(new T.SphereGeometry(r,20,12),new T.MeshBasicMaterial({color:c}));room.add(a);return a}
+ function printPanel(w,h,fn){let a=document.createElement('canvas');a.width=w;a.height=h;let q=a.getContext('2d');fn(q);let t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+ const mat=printPanel(1536,1536,q=>{
+ q.fillStyle='#182f43';q.fillRect(0,0,1536,1536);q.scale(6,6);q.translate(128,76);q.lineWidth=.18
+ for(let i=-120;i<=180;i+=10){q.strokeStyle='#294257';q.beginPath();q.moveTo(-128,i);q.lineTo(128,i);q.moveTo(i,-76);q.lineTo(i,180);q.stroke()}
+ q.font='bold 5px monospace';q.fillStyle='#94bbc9';q.textAlign='center'
+ for(let d=25;d<=150;d+=25){q.strokeStyle='#528093';q.lineWidth=.35;q.beginPath();q.arc(0,0,d,Math.PI/2-.76,Math.PI/2+.76);q.stroke();q.fillText(d+' cm',-d*.7-7,d*.73)}
+ for(let a=-30;a<=30;a+=15){q.beginPath();q.moveTo(0,0);q.lineTo(155*Math.sin(rad*a),155*Math.cos(rad*a));q.stroke();q.fillText((90+a)+'°',164*Math.sin(rad*a),164*Math.cos(rad*a))}
+ q.fillStyle='#b7d2de';q.font='bold 6px monospace';q.fillText('DISTANCE LAB    /    01',-67,163)
+ })
+ let floor=new T.Mesh(new T.PlaneGeometry(256,256),new T.MeshBasicMaterial({map:mat}));floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-3);room.add(floor)
+ block(0,-3,-3,258,5.4,258,'#334955')
+ const target=new T.Group();room.add(target)
+ block(0,33,0,24,66,12,'#ef9045',target)
+ for(let z of [-6.1,6.1]){block(0,49,z,24,5,.3,'#fff0d4',target);block(0,14,z,24,3,.3,'#bb502e',target)}
+ for(let x of [-12.1,12.1])block(x,49,0,.2,5,12,'#fff0d4',target)
+ block(0,.28,0,27,.15,15,'#102132',target)
+ block(-62,3,-51,60,6,37,'#243d55')
+ let screen=printPanel(512,150,q=>{});let lcd=new T.Mesh(new T.PlaneGeometry(54,16),new T.MeshBasicMaterial({map:screen}));lcd.position.set(-62,13,-53);lcd.rotation.x=-.91;room.add(lcd)
+ block(-62,12,-54,57,18,2,'#152638').rotation.x=-.91
+ let led=ball(3,'#55efbf');led.position.set(-42,8,-38)
+ let buzz=new T.Mesh(new T.CylinderGeometry(4,4,5,24),new T.MeshStandardMaterial({color:0x111922}));buzz.position.set(-80,8,-38);room.add(buzz)
+ let hole=ball(1.45,'#070912');hole.position.set(-80,10,-38)
+ let boardGrp=new T.Group();room.add(boardGrp);boardGrp.position.set(65,0,-55);boardGrp.scale.setScalar(.58)
+ copyPart(2,boardGrp,V(-43,0,8),0,0,1,0)
+ let pirGroup=new T.Group();room.add(pirGroup);pirGroup.scale.setScalar(.64);copyPart(5,pirGroup,V(51,0,-60),1.16,0,0,0);pirGroup.position.set(35,10,-31)
+ block(35,2,-31,24,4,14,'#132137')
+ let pirLed=ball(1.5,'#485c66');pirLed.position.set(44,5,-25)
+ let lamp=ball(1.35,'#70f498');lamp.position.set(45,3,-54)
+ for(let s of [-1,1])for(let k of [0,1]){let path=new T.CatmullRomCurve3([V(s*12,3,-56+k*3),V(s*26,7,-56+k*3),V(s*39,5,-55+k*3)]);room.add(new T.Mesh(new T.TubeGeometry(path,20,.54,6),new T.MeshBasicMaterial({color:k?0xed745b:0x14212c})))}
+ let beam=new T.Mesh(new T.CylinderGeometry(.32,.32,1,12),new T.MeshBasicMaterial({color:0x61eed5}));room.add(beam)
+ let cone=new T.Mesh(new T.ConeGeometry(.105,1,32,1,true),new T.MeshBasicMaterial({color:0x57eedc,transparent:true,opacity:.135,side:T.DoubleSide,depthWrite:false}));room.add(cone)
+ let tip=ball(1.9,'#fff394')
+ let dots=Array.from({length:10},()=>ball(1.3,'#93f9da'))
+ return {pirLed,room,target,beam,cone,tip,led,screen,dots,mat}
+}
+function switchLive(){
+ if(live){go(0);return}
+ live=true;document.body.classList.add('live');$('#liveSwitch').textContent='חזרה לחיווט';$('#tags').innerHTML='';$('#readout').hidden=true
+ if(!env)env=makeLab()
+ env.room.visible=true;objs.forEach(o=>o.visible=false);assembly.visible=true;assembly.position.set(0,1,-55);assembly.scale.setScalar(.53);wi=-1;move=false;$('.bottom button:last-of-type').classList.remove('on')
+ $('#detail').innerHTML=`<h2>ניסוי סריקת מרחק</h2><small>הדמיה בלבד · כל המידות בס״מ · אפשר לגרור את העצם הכתום</small><div id="modes">${scenes.map((t,i)=>'<button onclick="resetSim('+i+')">'+t+'</button>').join('')}</div>
+ <label class="controlLine">מרחק מבסיס הסריקה <output id="od"></output></label><input type="range" id="distance" aria-label="מרחק העצם" min="28" max="145" value="130" oninput="manual()">
+ <label class="controlLine">כיוון העצם <output id="oa"></output></label><input type="range" id="angle" aria-label="כיוון העצם" min="60" max="120" value="90" oninput="manual()">
+ <div class="tele"><div class="row"><small>סריקה</small><bdi id="round"></bdi><small>סיבוב / הטיה</small><bdi id="axes"></bdi></div><div id="cells"></div><p style="font-size:12px;margin:6px 0">כל תא מציג מרחק בכיוון אחד. המסגרת מציינת היכן החיישן נמצא כרגע.</p>
+ <div class="row"><small>חלון אחרון עם החזר</small><bdi id="lastDir"></bdi></div><div dir="ltr" id="values"></div>
+ <div class="row"><small>חציון מסונן</small><bdi id="med"></bdi><small>סטיית תקן</small><bdi id="sd"></bdi></div>
+ <small>היסטוריה באותו כיוון · מהישן לחדש</small><div dir="ltr" id="history"></div></div>
+ <div class="row"><button id="audio" onclick="audioToggle()">צליל כבוי</button><button id="beam" class="on" onclick="sim.rays=!sim.rays;this.classList.toggle('on',sim.rays);paint()">אלומת מדידה</button></div>
+ <button id="pirTest" style="width:100%;margin-top:9px" onclick="sim.pir=!sim.pir;paint()">PIR · הדמיית תנועת יד</button><div class="cap">יומן הניסוי</div><div id="log"></div>
+ <details><summary>איך מתקבלת החלטה?</summary><p>הבקר מדמה חמישה כיוונים ושתי הטיות, עם חמש דגימות בכל כיוון בהפרש 65 מילישניות. זמן התנועה וההתייצבות מתווסף למדידות. מרחק מחושב לפי זמן הלוך וחזור של ההד. מדידה ללא הד אינה אפס.</p><p>בדוגמה נפסלת חריגה מעל 5 ס״מ מהחציון. נדרשות שלוש קריאות לפחות וסטיית תקן עד 2 ס״מ. אחרי ניסיון חוזר שנכשל הרצף נקטע. שתי ירידות ברצף ביותר מ־5 ס״מ בסך הכול מפעילות חיווי. הוא נשמר עד בדיקה חוזרת של אותו כיוון.</p><p>מרחק המחוון נמדד ממרכז הבסיס. מדידת ההד מתחילה בחזית החיישן, ולכן היא עשויה להיות קצרה יותר. לחצן PIR מדמה חיווי תנועת יד נפרד ואינו גורם להתרעה בפני עצמו.</p><p>הקווים וצבעי האלומה נועדו להמחשה בלבד. ההחזר מחושב לפי פגיעת ציר החיישן בתיבה, עם רעש מדומה. המידות של המכלולים מוגדלות לצורך התצוגה. אין הדמיית החזרים משניים, חשמל או חיישן חום. ערכי התנועה והספים נועדו לניסוי ודורשים כיול.</p></details>`
+ $('#detail').scrollTop=0;home();resetSim(0);if(innerWidth<=880)scrollTo(0,0)
+}
+function leaveLab(){
+ live=false;cancelAnimationFrame(tickId);env.room.visible=false;assembly.position.set(0,0,0);assembly.scale.setScalar(1);spin.rotation.y=tilt.rotation.x=0
+ document.body.classList.remove('live','alarm');$('#liveSwitch').textContent='▶ הדמיה חיה';$('#pauseSim').textContent='השהיה';noise=false
+}
+function audioToggle(){
+ if(!ctxAudio)ctxAudio=new (window.AudioContext||window.webkitAudioContext)();ctxAudio.resume();noise=!noise;$('#audio').textContent=noise?'צליל פעיל':'צליל כבוי';$('#audio').classList.toggle('on',noise);if(noise)chirp()
+}
+function chirp(){if(!noise||!ctxAudio)return;let t=ctxAudio.currentTime;for(let i=0;i<3;i++){let o=ctxAudio.createOscillator(),g=ctxAudio.createGain(),s=t+i*.22;o.type='square';o.frequency.value=2300;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.07,s+.005);g.gain.setValueAtTime(.07,s+.14);g.gain.linearRampToValueAtTime(0,s+.15);o.connect(g);g.connect(ctxAudio.destination);o.start(s);o.stop(s+.16)}}
+const positionOf=k=>[60+(k<5?k:9-k)*15,k<5?0:6]
+function beginSlot(){
+ let s=sim;s.from=[s.az,s.el];s.to=positionOf(s.k);s.wait=.10+Math.max(Math.abs(s.to[0]-s.az),Math.abs(s.to[1]-s.el))*.004;s.elapsed=0;s.raw=[];s.retry=false
+}
+function chooseMode(){document.querySelectorAll('#modes button').forEach((b,i)=>b.classList.toggle('on',i==sim.mode))}
+function resetSim(mode){
+ cancelAnimationFrame(tickId);let d=mode===2?38:mode===0?135:mode===5?Number($('#distance').value):95
+ sim={mode,d,a:mode===5?Number($('#angle').value):90,k:0,round:1,time:0,az:90,el:0,rays:$('#beam').classList.contains('on'),mem:Array.from({length:10},()=>[]),alerts:new Set(),last:null,logs:[],seed:45}
+ $('#cells').innerHTML=Array.from({length:10},(_,i)=>'<div id="c'+(i<5?i:14-i)+'">—</div>').join('')
+ logEntry('התחלת ניסוי · '+scenes[mode]);chooseMode();beginSlot();playing=true;$('#pauseSim').textContent='השהיה';prevTime=performance.now();paint();tickId=requestAnimationFrame(tick)
+}
+function manual(){if(sim.mode!==5)logEntry('מעבר לשליטה ידנית');sim.mode=5;sim.a=+$('#angle').value;sim.d=+$('#distance').value;chooseMode();paint()}
+function logEntry(t){sim.logs.unshift('<div><bdi dir="ltr">'+sim.time.toFixed(1)+'s</bdi> · '+t+'</div>');$('#log').innerHTML=sim.logs.slice(0,4).join('');sim.logs.length=Math.min(4,sim.logs.length)}
+function getRay(){
+ let s=sim,a=(s.a-90)*rad
+ env.target.position.copy(orig).add(V(Math.sin(a)*(s.d+6),0,Math.cos(a)*(s.d+6)));env.target.rotation.y=a;env.target.updateMatrixWorld(true)
+ spin.rotation.y=(s.az-90)*rad;tilt.rotation.x=-s.el*rad
+ let rayDir=V(0,0,1).applyAxisAngle(V(1,0,0),-s.el*rad).applyAxisAngle(V(0,1,0),(s.az-90)*rad)
+ let o=tilt.localToWorld(V(9,36,11)),hit=new T.Raycaster(o,rayDir,0,180).intersectObjects(env.target.children)[0]
+ return {o,v:rayDir,len:hit?hit.distance:155,ok:!!hit&&s.mode!==4}
+}
+function median(a){a=[...a].sort((u,v)=>u-v);return (a[(a.length-1)>>1]+a[a.length>>1])/2}
+function sample(){
+ let s=sim,r=getRay();s.seed=(s.seed*16807)%2147483647
+ let cm=r.len+(s.seed/2147483647-.5)*.7,us=Math.round(cm*2/.0343)
+ let val=r.ok?Math.round(us*.0343*5)/10:null
+ if(s.mode===3&&s.raw.length===2&&r.ok)val=25
+ s.raw.push(val)
+ if(s.raw.length<5)return
+ let readings=s.raw.slice(-5),a=readings.filter(x=>x!==null),mid=median(a),valid=a.filter(x=>Math.abs(x-mid)<=5),mean=valid.reduce((t,x)=>t+x,0)/valid.length,sd=Math.sqrt(valid.reduce((t,x)=>t+(x-mean)**2,0)/valid.length)
+ let good=valid.length>=3&&sd<=2
+ if(!good&&!s.retry){s.retry=true;return}
+ let k=s.k,m=s.mem[k],was=s.alerts.has(k),dist=good?median(valid):null
+ if(!good)m.length=0;else{m.push(dist);if(m.length>3)m.shift()}
+ let alert=m.length===3&&m[0]>m[1]&&m[1]>m[2]&&m[0]-m[2]>5
+ if(alert)s.alerts.add(k);else s.alerts.delete(k)
+ if(alert&&!was){logEntry('התרעת התקרבות בזווית '+s.to[0]+'°');chirp()}
+ else if(was)logEntry('התרעה הסתיימה בכיוון '+s.to[0]+'°')
+ else if(good&&valid.length<a.length)logEntry('קריאה חריגה סוננה · '+dist.toFixed(1)+' ס״מ')
+ else if(good&&k===2)logEntry('מרחק מסונן '+dist.toFixed(1)+' ס״מ')
+ else if(!good&&k===2)logEntry('אין הד בכיוון המרכז גם אחרי ניסיון חוזר')
+ s.last={k,readings,sd:good?sd:null,dist}
+ if(good||s.mode===4||!s.inspected||s.mem[s.inspected.k].length===0)s.inspected=s.last
+ s.k=(k+1)%10;if(!s.k)s.round++;beginSlot()
+}
+function advance(dt){
+ let s=sim;s.time+=dt;s.elapsed+=dt
+ if(s.mode===0)s.d=Math.max(32,135-4*s.time)
+ if(s.mode===2)s.d=Math.min(145,38+4*s.time)
+ let u=Math.min(1,s.elapsed/Math.max(.06,s.wait-.06));u=u*u*(3-2*u)
+ s.az=s.from[0]+(s.to[0]-s.from[0])*u;s.el=s.from[1]+(s.to[1]-s.from[1])*u
+ if(s.elapsed>=s.wait+.065*(s.raw.length+1))sample()
+}
+function tick(t){if(!live||!playing)return
+ if(t-prevTime<31){tickId=requestAnimationFrame(tick);return}
+ let dt=Math.min(.30,Math.max(0,(t-prevTime)/1000))*rate;prevTime=t
+ if(!document.hidden){while(dt>0){let h=Math.min(.01,dt);advance(h);dt-=h}paint()}
+ tickId=requestAnimationFrame(tick)
+}
+function pauseLab(){playing=!playing;$('#pauseSim').textContent=playing?'השהיה':'המשך';cancelAnimationFrame(tickId);if(playing){prevTime=performance.now();tickId=requestAnimationFrame(tick)}}
+function paint(){
+ let s=sim,r=getRay(),alarm=s.alerts.size>0,col=alarm?'#ff524e':r.ok?'#5ceece':'#7eacff'
+ for(let m of [env.beam,env.cone]){m.position.copy(r.o).addScaledVector(r.v,r.len/2);m.quaternion.setFromUnitVectors(V(0,1,0),m===env.beam?r.v:r.v.clone().negate());m.scale.set(m===env.beam?1:r.len,r.len,m===env.beam?1:r.len);m.material.color.set(col);m.visible=s.rays}
+ env.tip.visible=r.ok&&s.rays;env.tip.position.copy(r.o).addScaledVector(r.v,r.len);env.led.scale.setScalar(alarm?1.45:1);env.led.material.color.set(alarm?'#ff302f':s.mode===4?'#f5af47':'#54eaa1')
+ document.body.classList.toggle('alarm',alarm)
+ $('#od').textContent=s.d.toFixed(0)+' cm';$('#oa').textContent=s.a+'°';$('#distance').value=s.d;$('#angle').value=s.a
+ $('#round').textContent='#'+s.round+' · '+s.time.toFixed(1)+'s';$('#axes').textContent=Math.round(s.az)+'° / '+Math.round(s.el)+'°'
+ let last=s.last,x=s.inspected,active=alarm?[...s.alerts].at(-1):null,displayDistance=alarm?s.mem[active].at(-1):last?.dist,disp=displayDistance==null?'—':displayDistance.toFixed(1)+' cm'
+ env.pirLed.material.color.set(s.pir?'#ff9531':'#425370');$('#pirTest').classList.toggle('on',!!s.pir);$('#pirTest').textContent=s.pir?'PIR · זוהתה תנועה · לחצו לכיבוי':'PIR · הדמיית תנועת יד'
+ $('#state').textContent=alarm?'התקרבות · '+positionOf(active)[0]+'°':!last?'תחילת סריקה':last.dist===null?'אין הד בכיוון שנבדק':'מדידה תקינה'
+ $('#livecm').textContent=disp
+ if(x){$('#values').textContent=x.readings.map(y=>y==null?'—':y.toFixed(1)).join(' · ');$('#lastDir').textContent=positionOf(x.k).join('° / ')+'°';$('#med').textContent=x.dist?.toFixed(1)??'—';$('#sd').textContent=x.sd?.toFixed(2)??'—';$('#history').textContent=s.mem[x.k].map(y=>y.toFixed(1)).join(' → ')||'—'}
+ else for(let v of ['values','med','sd','lastDir','history'])$('#'+v).textContent='—'
+ env.dots.forEach((o,i)=>{let e=$('#c'+i),d=s.mem[i].at(-1),[a,b]=positionOf(i);a=(a-90)*rad;e.textContent=d==null?'—':Math.round(d);e.className=(s.k===i?'here ':'')+(s.alerts.has(i)?'hit':'');o.visible=d!=null&&s.rays;if(o.visible){o.position.copy(orig).add(V(Math.sin(a)*(d+6),1,Math.cos(a)*(d+6)));o.material.color.set(s.alerts.has(i)?'#ff706a':'#76eed8')}})
+ let q=env.screen.image.getContext('2d');q.fillStyle=alarm?'#8f1827':'#0b4597';q.fillRect(0,0,512,150);q.fillStyle='#fff';q.font='bold 54px monospace';q.fillText(alarm?'ALERT':'SCAN '+Math.round(s.az)+'°',16,60);q.fillText(disp==='—'?'NO ECHO':disp,16,128);env.screen.needsUpdate=true
+ draw()
+}
+
+go(0)
+</script></html>
